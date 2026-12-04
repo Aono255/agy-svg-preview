@@ -22,20 +22,17 @@
 
 仓库也附带 examples/request-flow.svg，可复制到项目里作为示例。
 
-## 自动预览（可选）
+## 自动预览开关
 
-已有主插件时，只需安装自动预览组件：
+在 agy 聊天里输入：
 
-    agy plugin install https://github.com/Aono255/agy-svg-preview/tree/main/svg-preview-auto
+    /svg-preview on
+    /svg-preview off
+    /svg-preview status
 
-安装后新开 agy 会话，直接说「画一张 SVG 流程图并展示出来」即可。自动规则只处理准备在聊天中展示的 SVG。只要求源码、保存或修改文件时，按原要求完成。
+默认关闭。开关保存在 agy 分配给插件的数据目录，跨会话保存，切换后当前会话可以继续用。开启后，直接说「画一张 SVG 流程图并展示」即可。只要求源码、保存或修改文件时，按照原要求完成。手动预览一直可用。
 
-用 agy 的插件开关管理，切换后新开会话：
-
-    agy plugin disable svg-preview-auto
-    agy plugin enable svg-preview-auto
-
-也可以在 /plugin 的已安装列表里切换 SVG Preview 自动预览。手动命令 /svg-preview:svg-preview 由主插件提供。工作区安装时，把 svg-preview-auto 作为独立插件目录放进 .agents/plugins/。
+如果有重名命令，使用全称 /svg-preview:svg-preview on、off 或 status。已经安装 v0.2.0 的独立 svg-preview-auto 组件时，升级后可从 /plugin 将旧组件关闭一次，避免旧规则影响新开关。新安装只需主插件。
 
 ## 聊天区显示
 

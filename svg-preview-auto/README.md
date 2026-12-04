@@ -1,6 +1,8 @@
 # SVG Preview 自动预览
 
-可选组件。先安装同仓库的 svg-preview 主插件，它负责实际渲染。此组件启用后，agy 在准备展示 SVG 时会自动调用主插件的预览工具。
+这是 v0.2.0 的可选组件。主插件 v0.3.0 起提供 /svg-preview on、off 和 status。新安装只需主插件。
+
+先安装同仓库的 svg-preview 主插件，它负责实际渲染。此组件启用后，agy 在准备展示 SVG 时会自动调用主插件的预览工具。
 
     agy plugin install https://github.com/Aono255/agy-svg-preview/tree/main/svg-preview-auto
 

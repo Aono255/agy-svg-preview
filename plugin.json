@@ -2,11 +2,13 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "svg-preview",
   "displayName": "SVG Preview",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "将简单 SVG 渲染为可在终端聊天中滚动的字符预览，并返回标准 MCP PNG 图片。",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "/svg-preview:svg-preview 画一张客户端、网关、服务三步流程图"
+    "/svg-preview on",
+    "/svg-preview status",
+    "/svg-preview 画一张客户端、网关、服务三步流程图"
   ],
   "homepage": "https://github.com/Aono255/agy-svg-preview",
   "repository": "https://github.com/Aono255/agy-svg-preview",

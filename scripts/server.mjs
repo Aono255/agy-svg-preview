@@ -1,15 +1,18 @@
-import { readFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { initWasm, Resvg } from './vendor/resvg.mjs';
 
-const tool = {
+const previewTool = {
   name: 'preview_svg',
   description: 'Render self-contained SVG markup into a monospace preview and an MCP PNG image.',
   inputSchema: {
     type: 'object',
     properties: {
       svg: { type: 'string', description: 'The complete, self-contained SVG document.' },
-      columns: { type: 'integer', minimum: 20, maximum: 80, default: 64 }
+      columns: { type: 'integer', minimum: 20, maximum: 80, default: 64 },
+      automatic: { type: 'boolean', default: false, description: 'Respect the persistent switch for previews the user did not explicitly invoke.' }
     },
     required: ['svg'],
     additionalProperties: false
@@ -17,6 +20,20 @@ const tool = {
   annotations: { title: 'SVG Preview', readOnlyHint: true, openWorldHint: false }
 };
 
+const controlTool = {
+  name: 'svg_preview_mode',
+  description: 'Set or read the persistent automatic SVG preview mode. Change it only on explicit user request.',
+  inputSchema: {
+    type: 'object',
+    properties: { mode: { type: 'string', enum: ['on', 'off', 'status'] } },
+    required: ['mode'],
+    additionalProperties: false
+  },
+  annotations: { title: 'SVG 自动预览开关', destructiveHint: false, idempotentHint: true, openWorldHint: false }
+};
+
+const dataDirectory = process.env.PLUGIN_DATA;
+const modePath = dataDirectory && join(dataDirectory, 'auto-preview-mode');
 const supportedProtocols = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const shades = ' ░▒▓█';
 const textFence = '\x60\x60\x60';
@@ -63,7 +80,47 @@ function terminalPreview(image, columns) {
   return lines.join('\n');
 }
 
-async function preview({ svg, columns = 64 } = {}) {
+async function automaticPreviewEnabled() {
+  if (!modePath) return false;
+  try {
+    return (await readFile(modePath, 'utf8')).trim() === 'on';
+  } catch (cause) {
+    if (cause.code === 'ENOENT') return false;
+    throw cause;
+  }
+}
+
+async function previewMode({ mode } = {}) {
+  if (!['on', 'off', 'status'].includes(mode)) {
+    throw new Error('Mode must be on, off, or status.');
+  }
+  if (!modePath) throw new Error('Antigravity did not provide the plugin data directory.');
+  if (mode !== 'status') {
+    await mkdir(dataDirectory, { recursive: true });
+    const temporary = modePath + '.' + randomUUID();
+    await writeFile(temporary, mode, { mode: 0o600, flag: 'wx' });
+    try {
+      await rename(temporary, modePath);
+    } catch (cause) {
+      await unlink(temporary).catch(() => {});
+      throw cause;
+    }
+  }
+  const autoPreview = await automaticPreviewEnabled();
+  return {
+    structuredContent: { autoPreview },
+    content: [{ type: 'text', text: autoPreview ? 'SVG 自动预览已开启。' : 'SVG 自动预览已关闭。' }]
+  };
+}
+
+async function preview({ svg, columns = 64, automatic = false } = {}) {
+  if (typeof automatic !== 'boolean') throw new Error('Automatic must be a boolean.');
+  if (automatic && !await automaticPreviewEnabled()) {
+    return {
+      structuredContent: { autoPreview: false },
+      content: [{ type: 'text', text: 'SVG 自动预览已关闭。' }]
+    };
+  }
   if (typeof svg !== 'string' || Buffer.byteLength(svg) > 128 * 1024) {
     throw new Error('Provide SVG markup of at most 128 KiB.');
   }
@@ -112,16 +169,19 @@ async function handle({ method, params }) {
       if (typeof params?.protocolVersion !== 'string') return error(-32602, 'Missing MCP protocol version.');
       const protocolVersion = supportedProtocols.includes(params.protocolVersion)
         ? params.protocolVersion : supportedProtocols[0];
-      return { result: { protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'svg-preview', version: '0.2.0' } } };
+      return { result: { protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'svg-preview', version: '0.3.0' } } };
     }
     case 'ping':
       return { result: {} };
     case 'tools/list':
-      return { result: { tools: [tool] } };
+      return { result: { tools: [previewTool, controlTool] } };
     case 'tools/call': {
-      if (params?.name !== tool.name) return error(-32602, 'Unknown tool.');
+      if (params?.name !== previewTool.name && params?.name !== controlTool.name) {
+        return error(-32602, 'Unknown tool.');
+      }
       try {
-        return { result: await preview(params.arguments) };
+        const invoke = params.name === previewTool.name ? preview : previewMode;
+        return { result: await invoke(params.arguments) };
       } catch (cause) {
         return { result: { isError: true, content: [{ type: 'text', text: cause.message }] } };
       }

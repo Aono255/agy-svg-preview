@@ -9,6 +9,9 @@
       "tools": {
         "preview_svg": {
           "eager": true
+        },
+        "svg_preview_mode": {
+          "eager": true
         }
       }
     }
