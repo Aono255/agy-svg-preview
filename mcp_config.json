@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "render": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/server.mjs"
+      ],
+      "timeoutSeconds": 15,
+      "tools": {
+        "preview_svg": {
+          "eager": true
+        }
+      }
+    }
+  }
+}
