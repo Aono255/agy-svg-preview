@@ -22,6 +22,21 @@
 
 仓库也附带 examples/request-flow.svg，可复制到项目里作为示例。
 
+## 自动预览（可选）
+
+已有主插件时，只需安装自动预览组件：
+
+    agy plugin install https://github.com/Aono255/agy-svg-preview/tree/main/svg-preview-auto
+
+安装后新开 agy 会话，直接说「画一张 SVG 流程图并展示出来」即可。自动规则只处理准备在聊天中展示的 SVG。只要求源码、保存或修改文件时，按原要求完成。
+
+用 agy 的插件开关管理，切换后新开会话：
+
+    agy plugin disable svg-preview-auto
+    agy plugin enable svg-preview-auto
+
+也可以在 /plugin 的已安装列表里切换 SVG Preview 自动预览。手动命令 /svg-preview:svg-preview 由主插件提供。工作区安装时，把 svg-preview-auto 作为独立插件目录放进 .agents/plugins/。
+
 ## 聊天区显示
 
 MCP 一次返回字符预览和 image/png 两块内容。技能把字符预览放入回复的等宽代码块，随聊天记录滚动。在测试过的 agy 1.5.23 终端里，PNG 可供模型读取，终端聊天区显示字符预览。图片的实际显示由客户端决定。

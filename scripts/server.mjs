@@ -112,7 +112,7 @@ async function handle({ method, params }) {
       if (typeof params?.protocolVersion !== 'string') return error(-32602, 'Missing MCP protocol version.');
       const protocolVersion = supportedProtocols.includes(params.protocolVersion)
         ? params.protocolVersion : supportedProtocols[0];
-      return { result: { protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'svg-preview', version: '0.1.0' } } };
+      return { result: { protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'svg-preview', version: '0.2.0' } } };
     }
     case 'ping':
       return { result: {} };

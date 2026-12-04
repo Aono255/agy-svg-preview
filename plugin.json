@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "svg-preview",
   "displayName": "SVG Preview",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "将简单 SVG 渲染为可在终端聊天中滚动的字符预览，并返回标准 MCP PNG 图片。",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "svg-preview-auto",
+  "displayName": "SVG Preview 自动预览",
+  "version": "0.2.0",
+  "description": "为 SVG Preview 启用常驻规则，在准备展示 SVG 时自动调用预览工具。",
+  "homepage": "https://github.com/Aono255/agy-svg-preview",
+  "repository": "https://github.com/Aono255/agy-svg-preview",
+  "license": "MIT"
+}
